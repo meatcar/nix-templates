@@ -40,11 +40,28 @@ def test_task_download_requires_valid_checksum(sandbox_project, download_probe):
     assert not sandbox.task.with_suffix(".tmp").exists()
 
 
+@pytest.mark.parametrize("profile_verb", ["add", "install"])
 def test_setup_installs_missing_direnv_from_pinned_inputs(
-    sandbox_project, download_probe
+    sandbox_project, download_probe, profile_verb
 ):
     sandbox = sandbox_project
     (sandbox.project / "host-bin/direnv").unlink()
+    nix = sandbox.project / "host-bin/nix"
+    nix.unlink()
+    unsupported_verb = "install" if profile_verb == "add" else "add"
+    nix.write_text(
+        "#!/bin/bash\n"
+        f'if [[ $1 == profile && $2 == {unsupported_verb} ]]; then exit 1; fi\n'
+        f'exec "{sandbox.config["nix"]}/bin/nix" "$@"\n'
+    )
+    nix.chmod(0o755)
+    sandbox.run(
+        "bash",
+        "-ec",
+        'export PATH="$PATH:$HOME/.nix-profile/bin"; '
+        "exec bash .agents/sandbox/provision-nix.sh",
+        env=download_probe,
+    )
     sandbox.run(".agents/setup", env=download_probe)
     result = sandbox.run(
         "bash", "--login", "-c", "command -v direnv", env=download_probe
