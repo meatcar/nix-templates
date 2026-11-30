@@ -47,6 +47,9 @@
         deadnix.enable = true;
         # highlight antipaterns in nix code
         statix.enable = true;
+        ## GitHub Actions
+        actionlint.enable = true;
+        zizmor.enable = true;
         ## Everything else
         oxfmt.enable = true;
       };
