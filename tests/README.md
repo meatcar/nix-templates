@@ -10,7 +10,8 @@ nix run .#test-sandbox-cold                   # Live downloads; empty /nix
 ```
 
 Cold tests download during setup, then resume offline. They are excluded from
-`flake check`.
+`flake check`. The `Cold bootstrap` workflow runs them weekly and on pull
+requests that touch the bootstrap path, including `task.sha256` updates.
 
 Quoted project paths trigger a
 [Nix 2.34 escaping bug](https://github.com/NixOS/nix/blob/2.34.8/src/nix/develop.cc#L330-L417).
