@@ -42,6 +42,8 @@ class Sandbox:
             assert self.cold_root, "Only cold bootstrap may use the network"
             command.extend(["--share-net"])
         if self.cold_root:
+            # NOTE: Nix as uid 0 assumes root capabilities; bwrap drops them.
+            command.extend(["--cap-add", "ALL"])
             command.extend(["--ro-bind", self.cold_root, "/"])
             command.extend(["--ro-bind", "/etc/resolv.conf", "/etc/resolv.conf"])
         command.extend(["--bind", str(self.path / "nix"), "/nix"])
