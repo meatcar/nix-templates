@@ -23,9 +23,14 @@
       ...
     }:
     let
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
       sandboxTests = import ./tests {
-        pkgs = nixpkgs.legacyPackages.x86_64-linux;
-        inherit self basic modules;
+        inherit
+          pkgs
+          self
+          basic
+          modules
+          ;
       };
     in
     {
@@ -47,6 +52,24 @@
         }) modules.checks.x86_64-linux
         // {
           sandbox = sandboxTests.check;
+          treefmt =
+            pkgs.runCommand "root-treefmt-check"
+              {
+                nativeBuildInputs = [
+                  self.formatter.x86_64-linux
+                  pkgs.git
+                ];
+                GIT_CONFIG_NOSYSTEM = "1";
+              }
+              ''
+                export HOME="$TMPDIR"
+                cp -r --no-preserve=mode ${self} project
+                cd project
+                git init --quiet
+                git add --all
+                treefmt --ci
+                touch "$out"
+              '';
           devshell = self.devShells.x86_64-linux.default.overrideAttrs {
             name = "root-devshell-check";
             buildPhase = ''
