@@ -1,0 +1,36 @@
+name: Cold bootstrap
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/cold-bootstrap.yml
+      - flake.lock
+      - flake.nix
+      - templates/*/.envrc
+      - templates/*/flake.nix
+      - templates/*/nix/**
+      - templates/sandbox/**
+      - tests/**
+  schedule:
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cold-bootstrap:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # NOTE: AppArmor blocks unprivileged user namespaces.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - uses: cachix/install-nix-action@bb0495a1086c46893eee56f32fd192dfe4a15bb9 # v32
+      - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7
+        with:
+          primary-key: nix-cold-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
+          restore-prefixes-first-match: nix-cold-${{ runner.os }}-${{ runner.arch }}-
+      - run: nix run .#test-sandbox-cold
