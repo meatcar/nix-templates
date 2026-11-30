@@ -70,6 +70,15 @@
                 treefmt --ci
                 touch "$out"
               '';
+          renovate = pkgs.runCommand "renovate-config-check" { nativeBuildInputs = [ pkgs.renovate ]; } ''
+            export HOME="$TMPDIR"
+            cd ${self}
+            renovate-config-validator --strict --no-global \
+              .renovaterc.jsonc \
+              templates/flake-modules/.renovaterc.jsonc \
+              templates/sandbox/.agents/sandbox/renovate.jsonc
+            touch "$out"
+          '';
           devshell = self.devShells.x86_64-linux.default.overrideAttrs {
             name = "root-devshell-check";
             buildPhase = ''
