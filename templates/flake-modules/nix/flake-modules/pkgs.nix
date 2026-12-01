@@ -11,6 +11,7 @@
           # see https://github.com/NixOS/nixpkgs/pull/577354
           (import ../overlays/bun-cve-2026-111497.nix)
           inputs.bun2nix.overlays.default
+          (import ../overlays/bun2nix-lockfile-v2.nix)
         ];
       };
     };
