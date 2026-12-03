@@ -4,7 +4,7 @@
   inputs = {
     # see docs at https://flake.parts/
     flake-parts.url = "github:hercules-ci/flake-parts";
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     bun2nix = {
       url = "github:nix-community/bun2nix";

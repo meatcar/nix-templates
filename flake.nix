@@ -2,7 +2,7 @@
   description = "meatcar's nix flake templates";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     basic = {
       url = "path:./templates/flake-basic";
       inputs.nixpkgs.follows = "nixpkgs";

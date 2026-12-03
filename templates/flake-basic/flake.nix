@@ -4,7 +4,7 @@
   inputs = {
     # see docs at https://flake.parts/
     flake-parts.url = "github:hercules-ci/flake-parts";
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
   };
 
   outputs =
@@ -13,17 +13,8 @@
       flake = { };
       systems = [ "x86_64-linux" ];
       perSystem =
+        { pkgs, config, ... }:
         {
-          pkgs,
-          config,
-          system,
-          ...
-        }:
-        {
-          _module.args.pkgs = import inputs.nixpkgs {
-            inherit system;
-            overlays = [ (import ./nix/overlays/bun-cve-2026-111497.nix) ];
-          };
           legacyPackages = pkgs;
           devShells.default = pkgs.mkShell {
             # TODO: change to project name

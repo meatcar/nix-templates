@@ -12,7 +12,7 @@
     "check": "bun run typecheck && bun run lint && treefmt --ci"
   },
   "devDependencies": {
-    "@playwright/test": "1.59.1",
+    "@playwright/test": "1.64.1",
     "@tsconfig/bun": "^1.0.10",
     "@types/bun": "latest",
     "fallow": "^3.0.0",
