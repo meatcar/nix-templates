@@ -3,6 +3,11 @@
   "extends": [
     "github>meatcar/nix-templates//templates/flake-modules/.renovaterc.jsonc",
     "github>meatcar/nix-templates//templates/sandbox/.agents/sandbox/renovate.jsonc",
+    "github>meatcar/renovate-config:automerge",
   ],
   "labels": ["renovate"],
+  "lockFileMaintenance": {
+    // NOTE: flake.lock pins nixpkgs for other repos; merge before their Monday 00:00-03:59 UTC window.
+    "schedule": ["* 8-11 * * *"],
+  },
 }
