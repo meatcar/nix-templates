@@ -4,26 +4,39 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
-    basic = {
-      url = "path:./templates/flake-basic";
-      inputs.nix-templates.follows = "";
+    # NOTE: template inputs for callTemplate. Not path inputs: consumers relock those from HEAD.
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    bun2nix = {
+      url = "github:nix-community/bun2nix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
-    modules = {
-      url = "path:./templates/flake-modules";
-      inputs.nix-templates.follows = "";
-      inputs.flake-parts.follows = "basic/flake-parts";
+    flake-root.url = "github:srid/flake-root";
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
   outputs =
-    {
-      self,
-      basic,
-      modules,
-      nixpkgs,
-      ...
-    }:
+    inputs@{ self, nixpkgs, ... }:
     let
+      callTemplate =
+        dir:
+        let
+          flake = import (dir + "/flake.nix");
+          templateInputs = builtins.intersectAttrs flake.inputs inputs // {
+            self = template;
+            nix-templates = self;
+          };
+          template = flake.outputs templateInputs // {
+            _type = "flake";
+            outPath = dir;
+            inputs = templateInputs;
+          };
+        in
+        template;
+      basic = callTemplate ./templates/flake-basic;
+      modules = callTemplate ./templates/flake-modules;
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       sandboxTests = import ./tests {
         inherit

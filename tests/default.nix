@@ -45,9 +45,9 @@ let
   };
   config = pkgs.writeText "sandbox-test-config.json" (
     builtins.toJSON {
-      templates = {
-        flake-basic = "basic";
-        flake-modules = "modules";
+      templateInputs = {
+        flake-basic = lib.attrNames basic.inputs;
+        flake-modules = lib.attrNames modules.inputs;
       };
       source = self.outPath;
       closure = toString closure;

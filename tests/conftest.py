@@ -140,8 +140,6 @@ def lock_template(sandbox):
     for node in nodes.values():
         if "inputs" in node:
             node["inputs"] = {k: nest(v) for k, v in node["inputs"].items()}
-        if "parent" in node:
-            node["parent"] = nest(node["parent"])
     owner, repo, ref = re.search(
         r'nix-templates\.url = "github:([^/"]+)/([^/"]+)/([^"]+)"',
         (sandbox.project / "flake.nix").read_text(),
@@ -152,19 +150,14 @@ def lock_template(sandbox):
         "locked": {"narHash": nar_hash, "path": NIX_TEMPLATES, "type": "path"},
         "original": {"owner": owner, "ref": ref, "repo": repo, "type": "github"},
     }
-    template = nodes[config["templates"][sandbox.template]]
-    nodes["root"] = {"inputs": template["inputs"] | {"nix-templates": "nix-templates"}}
-
-    def resolve(edge):
-        if isinstance(edge, str):
-            return edge
-        node = "root"
-        for name in edge:
-            node = resolve(nodes[node]["inputs"][name])
-        return node
-
-    nodes["root"]["inputs"] = {
-        k: resolve(v) for k, v in nodes["root"]["inputs"].items()
+    shared = nodes["nix-templates"]["inputs"]
+    nodes["root"] = {
+        "inputs": {
+            name: shared[name]
+            for name in config["templateInputs"][sandbox.template]
+            if name in shared
+        }
+        | {"nix-templates": "nix-templates"}
     }
     (sandbox.project / "flake.lock").write_text(json.dumps(lock))
     sandbox.run("nix", "flake", "lock", "--offline")

@@ -1,30 +1,9 @@
 {
   "nodes": {
-    "basic": {
-      "inputs": {
-        "flake-parts": "flake-parts",
-        "nix-templates": [],
-        "nixpkgs": [
-          "basic",
-          "nix-templates",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "path": "./templates/flake-basic",
-        "type": "path"
-      },
-      "original": {
-        "path": "./templates/flake-basic",
-        "type": "path"
-      },
-      "parent": []
-    },
     "bun2nix": {
       "inputs": {
         "flake-parts": "flake-parts_2",
         "nixpkgs": [
-          "modules",
           "nixpkgs"
         ],
         "systems": "systems",
@@ -65,7 +44,6 @@
     "flake-parts_2": {
       "inputs": {
         "nixpkgs-lib": [
-          "modules",
           "bun2nix",
           "nixpkgs"
         ]
@@ -98,37 +76,6 @@
         "repo": "flake-root",
         "type": "github"
       }
-    },
-    "modules": {
-      "inputs": {
-        "bun2nix": "bun2nix",
-        "flake-parts": [
-          "basic",
-          "flake-parts"
-        ],
-        "flake-root": "flake-root",
-        "nix-templates": [],
-        "nixpkgs": [
-          "modules",
-          "nix-templates",
-          "nixpkgs"
-        ],
-        "nixpkgs-unstable": [
-          "modules",
-          "nix-templates",
-          "nixpkgs-unstable"
-        ],
-        "treefmt-nix": "treefmt-nix_2"
-      },
-      "locked": {
-        "path": "./templates/flake-modules",
-        "type": "path"
-      },
-      "original": {
-        "path": "./templates/flake-modules",
-        "type": "path"
-      },
-      "parent": []
     },
     "nixpkgs": {
       "locked": {
@@ -179,10 +126,12 @@
     },
     "root": {
       "inputs": {
-        "basic": "basic",
-        "modules": "modules",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-unstable": "nixpkgs-unstable"
+        "nixpkgs-unstable": "nixpkgs-unstable",
+        "flake-parts": "flake-parts",
+        "bun2nix": "bun2nix",
+        "flake-root": "flake-root",
+        "treefmt-nix": "treefmt-nix_2"
       }
     },
     "systems": {
@@ -203,7 +152,6 @@
     "treefmt-nix": {
       "inputs": {
         "nixpkgs": [
-          "modules",
           "bun2nix",
           "nixpkgs"
         ]
@@ -225,7 +173,6 @@
     "treefmt-nix_2": {
       "inputs": {
         "nixpkgs": [
-          "modules",
           "nixpkgs"
         ]
       },
