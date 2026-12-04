@@ -3,7 +3,10 @@
     "basic": {
       "inputs": {
         "flake-parts": "flake-parts",
+        "nix-templates": [],
         "nixpkgs": [
+          "basic",
+          "nix-templates",
           "nixpkgs"
         ]
       },
@@ -104,10 +107,15 @@
           "flake-parts"
         ],
         "flake-root": "flake-root",
+        "nix-templates": [],
         "nixpkgs": [
+          "modules",
+          "nix-templates",
           "nixpkgs"
         ],
         "nixpkgs-unstable": [
+          "modules",
+          "nix-templates",
           "nixpkgs-unstable"
         ],
         "treefmt-nix": "treefmt-nix_2"

@@ -1,11 +1,15 @@
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 import yaml
+
+
+NIX_TEMPLATES = "/work/nix-templates"
 
 
 class Sandbox:
@@ -74,6 +78,9 @@ class Sandbox:
                 "/tmp",
                 "--tmpfs",
                 "/work",
+                "--ro-bind",
+                config["source"],
+                NIX_TEMPLATES,
                 "--bind",
                 str(self.home),
                 self.guest_home,
@@ -121,33 +128,46 @@ def config():
     return json.loads(Path(os.environ["SANDBOX_TEST_CONFIG"]).read_text())
 
 
-def template_lock(config, template):
-    """Reuse the repository's locked graph with the template as its root."""
+def lock_template(sandbox):
+    """Lock the template as a consumer of this checkout's flake.lock, offline."""
+    config = sandbox.config
     lock = json.loads((Path(config["source"]) / "flake.lock").read_text())
     nodes = lock["nodes"]
-    selected = {}
+
+    def nest(edge):
+        return ["nix-templates", *edge] if isinstance(edge, list) else edge
+
+    for node in nodes.values():
+        if "inputs" in node:
+            node["inputs"] = {k: nest(v) for k, v in node["inputs"].items()}
+        if "parent" in node:
+            node["parent"] = nest(node["parent"])
+    owner, repo, ref = re.search(
+        r'nix-templates\.url = "github:([^/"]+)/([^/"]+)/([^"]+)"',
+        (sandbox.project / "flake.nix").read_text(),
+    ).groups()
+    nar_hash = sandbox.run("nix", "hash", "path", NIX_TEMPLATES).stdout.strip()
+    nodes["nix-templates"] = {
+        "inputs": nodes.pop("root")["inputs"],
+        "locked": {"narHash": nar_hash, "path": NIX_TEMPLATES, "type": "path"},
+        "original": {"owner": owner, "ref": ref, "repo": repo, "type": "github"},
+    }
+    template = nodes[config["templates"][sandbox.template]]
+    nodes["root"] = {"inputs": template["inputs"] | {"nix-templates": "nix-templates"}}
 
     def resolve(edge):
         if isinstance(edge, str):
             return edge
-        node = lock["root"]
+        node = "root"
         for name in edge:
             node = resolve(nodes[node]["inputs"][name])
         return node
 
-    def collect(edge):
-        name = resolve(edge)
-        if name not in selected:
-            selected[name] = dict(nodes[name])
-            if "inputs" in nodes[name]:
-                selected[name]["inputs"] = {
-                    key: collect(value) for key, value in nodes[name]["inputs"].items()
-                }
-        return name
-
-    root = collect(config["templates"][template])
-    selected[root] = {"inputs": selected[root]["inputs"]}
-    return {"version": lock["version"], "root": root, "nodes": selected}
+    nodes["root"]["inputs"] = {
+        k: resolve(v) for k, v in nodes["root"]["inputs"].items()
+    }
+    (sandbox.project / "flake.lock").write_text(json.dumps(lock))
+    sandbox.run("nix", "flake", "lock", "--offline")
 
 
 @pytest.fixture(
@@ -165,10 +185,7 @@ def prepared_sandbox(tmp_path_factory, config, request):
     sandbox.run(
         "nix", "flake", "init", "-t", f"path:{config['source']}#{request.param}"
     )
-    (sandbox.project / "flake.lock").write_text(
-        json.dumps(template_lock(config, request.param))
-    )
-    sandbox.run("nix", "flake", "lock", "--offline")
+    lock_template(sandbox)
     sandbox.run("git", "init", "--quiet")
     sandbox.run("git", "add", ".")
     sandbox.run("nix", "develop", "--offline", "--command", "true")

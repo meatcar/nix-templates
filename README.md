@@ -36,6 +36,22 @@ Commit generated lockfiles and lifecycle scripts. Run `nix flake check -L` to
 validate this repository; see [tests/README.md](tests/README.md) for targeted and
 cold-bootstrap checks.
 
+## Shared nixpkgs pin
+
+Each `release-YY.MM` branch pins `nixpkgs` (that NixOS release) and
+`nixpkgs-unstable`; Renovate refreshes its `flake.lock` daily. `main` is the
+template development line. Generated projects already follow the current
+release branch; other flakes can do the same:
+
+```nix
+nix-templates.url = "github:meatcar/nix-templates/release-26.11";
+nixpkgs.follows = "nix-templates/nixpkgs";
+nixpkgs-unstable.follows = "nix-templates/nixpkgs-unstable";
+```
+
+`nix flake update` stays on the named release. To move to the next one, change
+the branch in the URL.
+
 ## Project-owned CI and auto-merge
 
 Templates copy their CI into each repository; the project owns it from then on.

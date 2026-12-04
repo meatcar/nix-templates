@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from conftest import Sandbox, template_lock
+from conftest import Sandbox, lock_template
 
 
 @pytest.mark.cold
@@ -24,9 +24,17 @@ def test_bootstrap_from_empty_nix_then_resume_offline(
     for path in sandbox.project.rglob("*"):
         if not path.is_symlink():
             path.chmod(path.stat().st_mode | 0o200)
-    (sandbox.project / "flake.lock").write_text(
-        json.dumps(template_lock(config, template))
+    (tmp_path / "locker").mkdir()
+    locker = Sandbox(tmp_path / "locker", config, template)
+    request.addfinalizer(locker.make_writable)
+    locker.run(
+        "nix-store",
+        "--load-db",
+        stdin=(Path(config["closure"]) / "registration").read_text(),
     )
+    shutil.copy(sandbox.project / "flake.nix", locker.project)
+    lock_template(locker)
+    shutil.copy(locker.project / "flake.lock", sandbox.project)
     for args in (("init", "--template="), ("add", ".")):
         subprocess.run(
             [config["tools"] + "/bin/git", "-C", str(sandbox.project), *args],

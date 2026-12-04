@@ -6,12 +6,11 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     basic = {
       url = "path:./templates/flake-basic";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nix-templates.follows = "";
     };
     modules = {
       url = "path:./templates/flake-modules";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.nixpkgs-unstable.follows = "nixpkgs-unstable";
+      inputs.nix-templates.follows = "";
       inputs.flake-parts.follows = "basic/flake-parts";
     };
   };
