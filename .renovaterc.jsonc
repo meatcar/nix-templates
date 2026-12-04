@@ -5,6 +5,7 @@
     "github>meatcar/nix-templates//templates/sandbox/.agents/sandbox/renovate.jsonc",
     "github>meatcar/renovate-config:automerge",
   ],
+  "baseBranchPatterns": ["main", "release-26.11"],
   "labels": ["renovate"],
   "lockFileMaintenance": {
     // NOTE: flake.lock pins nixpkgs for other repos; merge before their Monday 00:00-03:59 UTC window.
