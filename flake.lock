@@ -107,7 +107,9 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "nixpkgs-unstable": "nixpkgs-unstable",
+        "nixpkgs-unstable": [
+          "nixpkgs-unstable"
+        ],
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
@@ -171,7 +173,8 @@
       "inputs": {
         "basic": "basic",
         "modules": "modules",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "nixpkgs-unstable": "nixpkgs-unstable"
       }
     },
     "systems": {

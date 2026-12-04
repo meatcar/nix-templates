@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     basic = {
       url = "path:./templates/flake-basic";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -10,6 +11,7 @@
     modules = {
       url = "path:./templates/flake-modules";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs-unstable.follows = "nixpkgs-unstable";
       inputs.flake-parts.follows = "basic/flake-parts";
     };
   };
