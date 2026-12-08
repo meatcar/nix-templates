@@ -31,4 +31,6 @@ jobs:
         with:
           allow-userns: true
           purge: true
+          # NOTE: the full store is ~10.6 GB (~4 GB compressed); 5G deleted every check output.
+          max-store-size: 16G
       - run: nix flake check --print-build-logs
