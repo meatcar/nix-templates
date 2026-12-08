@@ -25,6 +25,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      # NOTE: callers fetch the tag's commit, not ./setup-nix, so the template must pin it.
+      - name: Template pins setup-nix v1
+        run: |
+          v1=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" 'refs/tags/v1^{}' | cut -f1)
+          if ! grep -q "setup-nix@$v1 # v1" templates/flake-modules/.github/workflows/ci.yml; then
+            echo "::error::templates/flake-modules pins setup-nix to a commit other than v1 ($v1)"
+            exit 1
+          fi
       # NOTE: tests the checked-out action; other repos pin a release.
       # NOTE: `$/setup-nix` once actionlint supports it: https://github.com/rhysd/actionlint/issues/711
       - uses: ./setup-nix # zizmor: ignore[self-repository]

@@ -46,3 +46,7 @@ do not move it. Callers pin its commit SHA with the tag in a comment, as
 Renovate's `helpers:pinGitHubActionDigests` writes it. Renovate opens a digest
 PR when `v1` moves, after `meatcar/renovate-config`'s 7-day minimum release age,
 and a major PR when `v2` appears. Breaking input changes need `v2`.
+
+Ship fixes as a new commit on `main`, then move `v1` to it and repin the
+`flake-modules` template in a follow-up commit. CI fails while the template pins
+anything other than `v1`.
