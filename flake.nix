@@ -84,6 +84,16 @@
                 treefmt --ci
                 touch "$out"
               '';
+          # NOTE: GitHub's runner cannot stage an action tarball with a dangling symlink.
+          symlinks = pkgs.runCommand "symlinks-check" { } ''
+            broken=$(find ${self} -xtype l)
+            if [ -n "$broken" ]; then
+              echo "dangling symlinks:"
+              echo "$broken"
+              exit 1
+            fi
+            touch "$out"
+          '';
           renovate = pkgs.runCommand "renovate-config-check" { nativeBuildInputs = [ pkgs.renovate ]; } ''
             export HOME="$TMPDIR"
             cd ${self}
