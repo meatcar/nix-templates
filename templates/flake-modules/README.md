@@ -10,9 +10,12 @@ For disposable environments, add `github:meatcar/nix-templates#sandbox` with
 ## CI and safe auto-merge
 
 The copied `.github/workflows/ci.yml` belongs to this project. It checks out the
-repository, installs Nix and its cache, then runs `nix flake check -L`. There is
-no shared workflow or central CI version to update. Edit the workflow and flake
-checks as the project grows; builds and deployment policy belong here too.
+repository, installs Nix and its cache with the shared
+[`setup-nix`](https://github.com/meatcar/nix-templates#shared-nix-setup-for-ci)
+action, then runs `nix flake check -L`. Renovate keeps the action's pinned
+release current. CI runs on pushes to `main` and on pull requests; a new push
+to a pull request cancels its previous run. Edit the workflow and flake checks
+as the project grows; builds and deployment policy belong here too.
 
 Keep the job named `check`. The exact required status-check context is **`check`**,
 not `CI` or `check / check`.
