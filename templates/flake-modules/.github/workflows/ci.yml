@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: meatcar/nix-templates/setup-nix@90cfca61a89905028822665a2750a32aaaf1cfae # v1
+      - uses: meatcar/nix-templates/setup-nix@ee159af22b4f17bb8d2c87564e139438aa335d52 # v1
         with:
           key-files: "**/bun.lock"
 
