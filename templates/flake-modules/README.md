@@ -11,7 +11,7 @@ For disposable environments, add `github:meatcar/nix-templates#sandbox` with
 
 The copied `.github/workflows/ci.yml` belongs to this project. It checks out the
 repository, installs Nix and its cache with the shared
-[`setup-nix`](https://github.com/meatcar/nix-templates#shared-nix-setup-for-ci)
+[`setup-nix`](https://github.com/meatcar/nix-templates/tree/main/setup-nix)
 action, then runs `nix flake check -L`. Renovate keeps the action's pinned
 release current. CI runs on pushes to `main` and on pull requests; a new push
 to a pull request cancels its previous run. Edit the workflow and flake checks
