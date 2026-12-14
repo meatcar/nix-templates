@@ -24,7 +24,7 @@ runs:
     - if: inputs.allow-userns == 'true'
       shell: bash
       run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-    - uses: cachix/install-nix-action@bb0495a1086c46893eee56f32fd192dfe4a15bb9 # v32
+    - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
       with:
         extra_nix_config: ${{ inputs.extra-conf }}
     # NOTE: PR caches only serve re-runs of that PR, so only the default branch saves.
