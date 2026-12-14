@@ -9,13 +9,17 @@ from conftest import Sandbox, lock_template
 
 
 @pytest.mark.cold
-@pytest.mark.parametrize("template", ["flake-basic", "flake-modules"])
+@pytest.mark.parametrize(
+    ("template", "nix_dir"),
+    [("flake-basic", True), ("flake-modules", True), ("flake-basic", False)],
+    ids=["flake-basic", "flake-modules", "flake-basic-without-nix-dir"],
+)
 def test_bootstrap_from_empty_nix_then_resume_offline(
-    tmp_path, config, request, template
+    tmp_path, config, request, template, nix_dir
 ):
     cold_root = request.config.getoption("--cold-root")
     assert cold_root, "Use nix run .#test-sandbox-cold"
-    sandbox = Sandbox(tmp_path, config, template, cold_root=cold_root)
+    sandbox = Sandbox(tmp_path, config, template, cold_root=cold_root, nix_dir=nix_dir)
     request.addfinalizer(sandbox.make_writable)
     source = Path(config["source"]) / "templates"
     for name in (template, "sandbox"):
@@ -48,10 +52,11 @@ def test_bootstrap_from_empty_nix_then_resume_offline(
         "bun --eval 'console.log(JSON.stringify({phase: process.env.SANDBOX_LIFECYCLE, answer: 6 * 7}))' >> ready.jsonl"
     ]
     taskfile_path.write_text(yaml.safe_dump(taskfile))
+    nix = 'test -z "$(ls -A /nix)"' if nix_dir else "test ! -e /nix"
     sandbox.run(
         "bash",
         "-ec",
-        'test -z "$(ls -A /nix)"; ! command -v nix; ! command -v task; ! command -v direnv',
+        f"{nix}; ! command -v nix; ! command -v task; ! command -v direnv; ! command -v sudo",
     )
     sandbox.run("bash", ".agents/setup", network=True, timeout=600)
     sandbox.run("bash", ".agents/resume")

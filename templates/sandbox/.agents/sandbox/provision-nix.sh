@@ -5,6 +5,10 @@ set -euo pipefail
 if [ ! -x "$HOME/.nix-profile/bin/nix" ]; then
   installer="$(mktemp)"
   curl -fsSL https://nixos.org/nix/install -o "$installer"
+  # NOTE: The installer creates /nix through sudo, which minimal root images lack.
+  if [ "$(id -u)" = 0 ] && [ ! -d /nix ]; then
+    mkdir -m 0755 /nix
+  fi
   sh "$installer" --no-daemon --yes --no-channel-add
   rm -f "$installer"
   # shellcheck source=/dev/null

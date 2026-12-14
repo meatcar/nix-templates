@@ -70,7 +70,7 @@ let
     '';
   };
   coldRoot = pkgs.runCommand "sandbox-cold-root" { } ''
-    mkdir -p "$out"/{bin,usr,etc/ssl/certs,root,nix,tmp,proc,dev,work}
+    mkdir -p "$out"/{bin,usr,etc/ssl/certs,root,tmp,proc,dev,work}
     cp ${pkgs.pkgsStatic.busybox}/bin/busybox "$out/bin/"
     for command in $(${pkgs.pkgsStatic.busybox}/bin/busybox --list); do
       [ "$command" = busybox ] || ln -s busybox "$out/bin/$command"

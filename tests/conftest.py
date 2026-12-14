@@ -13,21 +13,29 @@ NIX_TEMPLATES = "/work/nix-templates"
 
 
 class Sandbox:
-    def __init__(self, path, config, template, *, cold_root=None):
+    def __init__(self, path, config, template, *, cold_root=None, nix_dir=True):
         self.path = path
         self.config = config
         self.template = template
         self.cold_root = cold_root
+        self.nix_dir = nix_dir
         self.home = path / "home"
         self.project = path / "project"
-        for directory in (self.home, self.project, path / "nix"):
+        assert nix_dir or cold_root, "Only cold bootstrap may start without /nix"
+        directories = [self.home, self.project]
+        if nix_dir:
+            directories.append(path / "nix")
+        if cold_root:
+            directories.extend([path / "root", path / "overlay-work"])
+        for directory in directories:
             directory.mkdir()
         self.guest_project = "/work/project with spaces"
         self.guest_home = "/root" if cold_root else "/home/user with spaces ' $HOME"
 
     def make_writable(self):
         """Let pytest remove private store files without following their symlinks."""
-        subprocess.run(["chmod", "-R", "u+w", str(self.path)], check=True)
+        # NOTE: u+rX also opens the overlay's work dir, which overlayfs leaves at 000.
+        subprocess.run(["chmod", "-R", "u+rwX", str(self.path)], check=True)
 
     def run(self, *args, env=None, check=True, stdin=None, network=False, timeout=120):
         config = self.config
@@ -48,9 +56,13 @@ class Sandbox:
         if self.cold_root:
             # NOTE: Nix as uid 0 assumes root capabilities; bwrap drops them.
             command.extend(["--cap-add", "ALL"])
-            command.extend(["--ro-bind", self.cold_root, "/"])
+            # NOTE: A writable root, as in a container, kept across runs.
+            command.extend(["--overlay-src", self.cold_root])
+            command.extend(["--overlay", str(self.path / "root")])
+            command.extend([str(self.path / "overlay-work"), "/"])
             command.extend(["--ro-bind", "/etc/resolv.conf", "/etc/resolv.conf"])
-        command.extend(["--bind", str(self.path / "nix"), "/nix"])
+        if self.nix_dir:
+            command.extend(["--bind", str(self.path / "nix"), "/nix"])
         if not self.cold_root:
             for store_path in (
                 (Path(config["closure"]) / "store-paths").read_text().splitlines()
