@@ -8,7 +8,7 @@
   "baseBranchPatterns": ["main", "release-26.11"],
   "labels": ["renovate"],
   "lockFileMaintenance": {
-    // NOTE: flake.lock pins nixpkgs for other repos; merge before their Monday 00:00-03:59 UTC window.
-    "schedule": ["* 8-11 * * *"],
+    // NOTE: flake.lock pins nixpkgs for other repos; bump before their 04:00-11:59 UTC window.
+    "schedule": ["* 0-3 * * *"],
   },
 }
